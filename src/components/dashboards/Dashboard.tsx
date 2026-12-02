@@ -39,7 +39,7 @@ export default function Dashboard({ dashboardId }: { dashboardId?: string }) {
           <DashboardGridProvider
             apiKey={API_KEY}
             endpoint={ENDPOINT}
-            dashboardId={dashboardId || DASHBOARD_ID}
+            dashboardId={DASHBOARD_ID || dashboardId}
             showHeading
             rowHeight={380}
             margin={16}
