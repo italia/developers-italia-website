@@ -8,7 +8,8 @@ const API_KEY = import.meta.env.PUBLIC_GRAPHITALIA_API_KEY ?? "your_api_key";
 const ENDPOINT =
   import.meta.env.PUBLIC_GRAPHITALIA_ENDPOINT ?? "http://localhost:3003";
 const DASHBOARD_ID =
-  import.meta.env.PUBLIC_GRAPHITALIA_DASHBOARD_ID ?? "your_dashboard_id";
+  import.meta.env.PUBLIC_GRAPHITALIA_DASHBOARD_ID ??
+  "cmx5zuvxi000001le9xs5wdq0";
 
 export default function Dashboard({ dashboardId }: { dashboardId?: string }) {
   const isConfigValid = API_KEY && ENDPOINT && (dashboardId || DASHBOARD_ID);
@@ -39,7 +40,7 @@ export default function Dashboard({ dashboardId }: { dashboardId?: string }) {
           <DashboardGridProvider
             apiKey={API_KEY}
             endpoint={ENDPOINT}
-            dashboardId={DASHBOARD_ID || dashboardId}
+            dashboardId={dashboardId || DASHBOARD_ID}
             showHeading
             rowHeight={380}
             margin={16}
