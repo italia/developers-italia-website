@@ -5,6 +5,7 @@ import {
 } from "@graphql/fragment/commonFragments";
 import {
   ArticleSTFragment,
+  CtaSectionFragment,
   HeroFragment,
   IntroArticleFragment,
   SupportCTASectionFragment,
@@ -31,6 +32,9 @@ export const StoryContentFragment = graphql(
       ... on IntroArticleRecord {
         ...IntroArticleFragment
       }
+      ... on SupportCtaSectionCopy1Record {
+        ...CtaSectionFragment
+      }
     }
   `,
   [
@@ -39,6 +43,7 @@ export const StoryContentFragment = graphql(
     ArticleSTFragment,
     SupportCTASectionFragment,
     IntroArticleFragment,
+    CtaSectionFragment,
   ],
 );
 
