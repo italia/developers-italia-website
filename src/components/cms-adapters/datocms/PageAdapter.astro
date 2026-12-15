@@ -3,6 +3,7 @@ import ActionCardSectionAdapter from "@components/cms-adapters/datocms/ActionCar
 import CalloutLinkAdapter from "@components/cms-adapters/datocms/CalloutLinkAdapter.astro";
 import CardLinkListAdapter from "@components/cms-adapters/datocms/CardLinkListAdapter.astro";
 import CatalogueFeedAdapter from "@components/cms-adapters/datocms/CatalogueFeedAdapter.astro";
+import CtaSectionAdapter from "@components/cms-adapters/datocms/CtaSectionAdapter.astro";
 import DataSectionAdapter from "@components/cms-adapters/datocms/DataSectionAdapter.astro";
 import FAQSectionAdapter from "@components/cms-adapters/datocms/FAQSectionAdapter.astro";
 import GraphitaliaDashboardAdapter from "@components/cms-adapters/datocms/GraphitaliaDashboardAdapter.astro";
@@ -75,6 +76,8 @@ const { content, isFontSerif = false, centeredText = false } = Astro.props;
         return <ThirdPartyCookieAdapter block={block} />;
       case DatoBlockModel.SupportCta:
         return <SupportCTASectionAdapter block={block} size="default" />;
+      case DatoBlockModel.CtaSection:
+        return <CtaSectionAdapter block={block} centered={centeredText} />;
       case DatoBlockModel.StructuredText:
         return (
           <StructuredTextBlockAdapter

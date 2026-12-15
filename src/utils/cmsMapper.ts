@@ -9,6 +9,7 @@ export enum DatoBlockModel {
   TopicFilter = "TopicFilterRecord",
   ThirdPartyCookie = "ThirdPartyCookieRecord",
   SupportCta = "SupportCtaSectionRecord",
+  CtaSection = "SupportCtaSectionCopy1Record",
   StructuredText = "StructuredTextRecord",
   ListCollection = "ListCollectionRecord",
   CatalogueFeed = "CatalogueFeedRecord",

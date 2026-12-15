@@ -362,6 +362,29 @@ export type SupportCTASectionFragmentType = FragmentOf<
   typeof SupportCTASectionFragment
 >;
 
+export const CtaSectionFragment = graphql(
+  `
+    fragment CtaSectionFragment on SupportCtaSectionCopy1Record @_unmask {
+      id
+      cta {
+        ... on RecordInterface {
+          id
+          componentName: __typename
+        }
+        ... on ExternalLinkRecord {
+          ...ExternalLinkFragment
+        }
+        ... on InternalLinkRecord {
+          ...InternalLinkFragment
+        }
+      }
+    }
+  `,
+  [ExternalLinkFragment, InternalLinkFragment],
+);
+
+export type CtaSectionFragmentType = FragmentOf<typeof CtaSectionFragment>;
+
 export const StructuredTextFragment = graphql(
   `
     fragment StructuredTextFragment on StructuredTextModelContentField

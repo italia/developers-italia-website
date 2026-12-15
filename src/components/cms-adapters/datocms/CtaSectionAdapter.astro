@@ -1,0 +1,43 @@
+---
+import { ButtonLink } from "@components/atoms/Button";
+import type { CtaSectionFragmentType } from "@graphql/fragment/sectionFragments";
+import { getCtaFields } from "@utils/getCtaFields";
+
+type Props = {
+  block: CtaSectionFragmentType;
+  /** Allinea il bottone alla colonna di testo centrata (pagine notizia). */
+  centered?: boolean;
+};
+
+const { block, centered = false } = Astro.props;
+const { lang } = Astro.locals;
+
+const { labelButton, linkTo, openInNewTab } = getCtaFields(block.cta, lang);
+const rowAlignClass = centered ? "justify-content-center" : "";
+---
+
+<style>
+  .cta-section :global(.btn-icon .icon) {
+    margin-left: 0.5rem;
+  }
+</style>
+
+{
+  labelButton && linkTo && (
+    <section class="cta-section">
+      <div class="container pb-5">
+        <div class={`row ${rowAlignClass}`}>
+          <div class="col-12 col-lg-8">
+            <ButtonLink
+              label={labelButton}
+              linkTo={linkTo}
+              openInNewTab={openInNewTab}
+              icon={openInNewTab ? "it-external-link" : undefined}
+              variant="light"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
