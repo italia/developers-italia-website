@@ -85,6 +85,8 @@
   "videoplayer.remember": "Ricorda per tutti i video",
   "videoplayer.transcription": "Trascrizione",
 
+  "search.errorText": "Non è stato possibile completare la ricerca. Riprova più tardi",
+
   "subscribe.button": "Iscriviti",
   "subscribe.errorText": "Qualcosa è andato storto 😔 Riprova più tardi",
   "subscribe.successText": "Ti abbiamo mandato un’email, segui il collegamento per confermare la tua iscrizione"
