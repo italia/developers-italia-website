@@ -1,11 +1,13 @@
 import rss from "@astrojs/rss";
 import StructuredTextRssAdapter from "@components/cms-adapters/datocms/StructuredTextRssAdapter.astro";
 import type { SiteLocale } from "@graphql/types";
+import { DatoBlockModel } from "@utils/cmsMapper";
 import { getLocaleValue } from "@utils/getLocaleValue";
 import { linkResolver } from "@utils/linkResolver";
+import { isNewsStoryClass } from "@utils/storyClassification";
 import type { APIRoute } from "astro";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { getEntry } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 
 const FEED_TITLE = "Developers Italia news feed";
 const FEED_DESCRIPTION: Record<SiteLocale, string> = {
@@ -43,35 +45,60 @@ export const GET: APIRoute = async ({ params, site }) => {
     return new Response("No articles to feed", { status: 400 });
   }
 
-  const localizedArticles = articles
-    .filter((article) => article.locales.includes(lang))
-    .sort(
-      (a, b) =>
-        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-    )
+  const stories = await getCollection("story_content");
+
+  // Le notizie sono `story_item` e il loro contenuto è una lista di blocchi:
+  // nel feed riportiamo solo i testi, perché titolo e sottotitolo del blocco
+  // IntroArticle sono già in `title` e `description`.
+  const entries = [
+    ...articles.map((article) => {
+      const content = getLocaleValue(article.allContentLocales, lang, null);
+
+      return {
+        record: article,
+        date: new Date(article.publishedAt),
+        texts: content ? [content] : [],
+      };
+    }),
+    ...stories
+      .map((story) => story.data)
+      .filter((story) => isNewsStoryClass(story.articleClassification?.id))
+      .map((story) => ({
+        record: story,
+        date: new Date(story.dateOfPublication ?? story.publishedAt),
+        texts: (
+          getLocaleValue(story.allContentLocales, lang, null) ?? []
+        ).flatMap((block) =>
+          block.componentName === DatoBlockModel.StructuredText
+            ? [block.textContent]
+            : [],
+        ),
+      })),
+  ]
+    .filter(({ record }) => record.locales.includes(lang))
+    .sort((a, b) => b.date.getTime() - a.date.getTime())
     .slice(0, MAX_ITEMS);
 
   const container = await AstroContainer.create();
 
   const items = await Promise.all(
-    localizedArticles.map(async (article) => {
-      const content = getLocaleValue(article.allContentLocales, lang, null);
-
-      const body = content
-        ? await container.renderToString(StructuredTextRssAdapter, {
-            props: { block: content },
-            locals: { lang, recordId: article.id },
+    entries.map(async ({ record, date, texts }) => {
+      const body = await Promise.all(
+        texts.map((block) =>
+          container.renderToString(StructuredTextRssAdapter, {
+            props: { block },
+            locals: { lang, recordId: record.id },
             partial: true,
-          })
-        : "";
+          }),
+        ),
+      );
 
       return {
-        title: getLocaleValue(article.allTitleLocales, lang, ""),
-        description:
-          getLocaleValue(article.allParagraphLocales, lang, "") || "",
-        link: linkResolver(article.id, lang),
-        pubDate: new Date(article.publishedAt),
-        content: body,
+        title: getLocaleValue(record.allTitleLocales, lang, ""),
+        description: getLocaleValue(record.allParagraphLocales, lang, "") || "",
+        link: linkResolver(record.id, lang),
+        pubDate: date,
+        content: body.join(""),
       };
     }),
   );
