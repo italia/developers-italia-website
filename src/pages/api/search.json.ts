@@ -10,6 +10,8 @@ const HOST = import.meta.env.OPENSEARCH_HOST;
 const USERNAME = import.meta.env.OPENSEARCH_USERNAME;
 const PASSWORD = import.meta.env.OPENSEARCH_PASSWORD;
 const INDEX_NAME_PREFIX = import.meta.env.OPENSEARCH_INDEX_NAME;
+// Without an explicit size OpenSearch returns only the first 10 hits.
+const MAX_RESULTS = 1000;
 const isProduction = import.meta.env.NODE_ENV === "production";
 
 if (!HOST || !USERNAME || !PASSWORD || !INDEX_NAME_PREFIX) {
@@ -38,6 +40,7 @@ export const GET: APIRoute = async ({ url }) => {
     return new Response(JSON.stringify([]), { status: 200 });
   }
   const searchBody: Search_RequestBody = {
+    size: MAX_RESULTS,
     query: {
       multi_match: {
         query: query,
