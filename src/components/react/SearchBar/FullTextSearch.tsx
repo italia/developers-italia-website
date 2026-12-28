@@ -12,6 +12,7 @@ type FullTextSearchProps = {
   inputPlaceholder: string;
   labelForAllResult: string;
   labelForNoResult: string;
+  labelForError: string;
   ariaLabelExternalLink?: string;
   ariaLabelDownloadLink?: string;
   ariaLabelInternalLink?: string;
@@ -22,6 +23,7 @@ export const FullTextSearch = ({
   inputPlaceholder,
   labelForAllResult,
   labelForNoResult,
+  labelForError,
   ariaLabelExternalLink,
   ariaLabelDownloadLink,
   ariaLabelInternalLink,
@@ -30,7 +32,7 @@ export const FullTextSearch = ({
   const [confirmedQuery, setConfirmedQuery] = useState<string>("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   const handleChange = ({
     currentTarget: { value: newValue },
@@ -42,11 +44,12 @@ export const FullTextSearch = ({
     if (!searchQuery.trim()) {
       setResults([]);
       setConfirmedQuery("");
+      setError(false);
       return;
     }
 
     setLoading(true);
-    setError(null);
+    setError(false);
 
     setConfirmedQuery(searchQuery);
     const url = `${SEARCH_API_ENDPOINT}?query=${encodeURIComponent(searchQuery)}&lang=${locale}`;
@@ -63,8 +66,8 @@ export const FullTextSearch = ({
       const data: SearchResult[] = await response.json();
       setResults(data);
     } catch (err) {
-      // @ts-ignore
-      setError(`Errore durante la ricerca: ${err.message}`);
+      console.error("Errore durante la ricerca:", err);
+      setError(true);
       setResults([]);
     } finally {
       setLoading(false);
@@ -80,7 +83,12 @@ export const FullTextSearch = ({
         labelButton={labelButton}
         inputPlaceholder={inputPlaceholder}
       />
-      {!loading && confirmedQuery && (
+      {!loading && error && (
+        <p className="mb-0 pt-5 text-start" role="alert">
+          {labelForError}
+        </p>
+      )}
+      {!loading && !error && confirmedQuery && (
         <SearchResultList
           results={results}
           value={confirmedQuery}

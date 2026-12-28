@@ -85,6 +85,8 @@
   "videoplayer.remember": "Remember for all videos",
   "videoplayer.transcription": "Transcript",
 
+  "search.errorText": "The search could not be completed. Please try again later",
+
   "subscribe.button": "Subscribe",
   "subscribe.errorText": "Something went wrong 😔 Please try again later",
   "subscribe.successText": "We sent you an email, follow the link to confirm your subscription"
